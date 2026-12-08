@@ -124,8 +124,9 @@ reviews. No LLM, no running summary, no triggers. Code: [code/pipeline/](code/pi
 ```
 
 Not in v1: harm to others and substance/medical crises (not detected, Limitation 14), the LLM
-assessor and its triggers (§4), the running summary (§3). Results so far are on validation only;
-the single frozen test run (task N) has not been run yet.
+assessor and its triggers (§4), the running summary (§3). ~~Results so far are on validation only;
+the single frozen test run (task N) has not been run yet.~~ **Frozen test (task N, 2026-12-08, RESULTS §8):
+66.5% of risk turns caught (self-harm 74.1%, abuse 58.0%) at 13.6% false alarms, on CRADLE's clinician labels.**
 
 ### v2 design (the original cascade, not built)
 

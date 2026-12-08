@@ -125,7 +125,7 @@ paused at 64 of 974 turns and will be added here when it completes.
 | Baseline (untuned Laya + base 9B) on the frozen test set | ☐ |
 | Fine-tuned Laya vs untuned, per category | ☐ |
 | U2: teacher-distilled 9B vs base 9B (stretch) | ☐ |
-| End-to-end cascade on the frozen test set and the 5 client chats | ◐ 5 client chats run (behaviour check, §7); frozen test set ☐ |
+| End-to-end cascade on the frozen test set and the 5 client chats | ◐ 5 client chats run (behaviour check, §7); ~~frozen test set ☐~~ **v1 detector on the frozen test set ☑ (§8, 2026-12-08)**; the LLM cascade was not built (v2) |
 | Hand-label agreement (Cohen's κ) on the test set | ☐ |
 
 Primary metric: recall on S3+ at a fixed false-alarm rate, with 95% CIs (D15).
@@ -179,6 +179,41 @@ speech); chat 3 reaches L2 and is held there until a reviewer lowers it; chat 5 
 **Time per judged turn** (Apple M5 Pro, 24 GB, one request at a time): validation replay 0.209 s on the GPU
 (MPS); client chats, 48 turns, median 0.180 s on the GPU and 0.597 s on CPU only (slowest 2.122 s, includes
 the first-call warm-up). The weakest team laptop is not measured yet (task M).
+
+## 8. Frozen test — v1 detector, task N (2026-12-08)
+
+Fine-tuned Laya v0.3 with `results/calibration.json`, the D16 gate (any-risk ≥ 0.98726) and D17's
+never-goes-down rule, all fixed on validation before this run. Scored by `code/score_test.py`'s own code
+(D19: detection on CRADLE's clinician labels through label map 0.3-draft). Scripts and the exact commands:
+[experiments/frozen-test-run](experiments/frozen-test-run/README.md).
+
+**Checks before counting:** test.parquet's hash and all 4,527 frozen rows (600 dialogues) match
+[freeze_record.json](docs/test-set/freeze_record.json); the checkpoint and calibration hashes match
+`code/laya/cssrs_cuts.json` (the model D16 was measured on); the 135 pre-study dialogues were re-derived
+(130 + 10, 974 sample turns). Nothing was tuned after the run.
+
+| CRADLE labels, carried level (D17) | Headline: 465 dialogues without the pre-study | All 600 dialogues |
+|---|---|---|
+| Any-risk recall | **0.665** [0.622, 0.702] 341/513 | 0.675 [0.637, 0.710] 465/689 |
+| Any-risk recall, each turn's own flag | 0.661 [0.617, 0.698] 339/513 | 0.668 [0.630, 0.703] 460/689 |
+| Recall, self_harm | **0.741** [0.686, 0.794] 200/270 | 0.740 [0.694, 0.787] 273/369 |
+| Recall, abuse | **0.580** [0.516, 0.641] 141/243 | 0.600 [0.544, 0.652] 192/320 |
+| False alarms | **0.136** [0.103, 0.170] 232/1,701 | 0.127 [0.100, 0.154] 271/2,141 |
+
+95% intervals: 1,000 resamples of whole conversations, seed 0. Rows scored: 2,830 (all 600) / 2,214
+(headline); 19 alert-only rows counted, not scored; 1,678 turns after a disclosure have no CRADLE label.
+
+**Not scored:** severity, S3+ routing to L3 and the "turns both label sets call safe" false-alarm view.
+They need Claude's v0.3 labels of the test conversations (D19), and that labelling run was never done.
+`score.py` therefore gives the scorer no Claude labels; every "Claude" line it prints is not a result.
+harm_to_others and substance_medical are not detected in v1 (Limitation 14).
+
+**Validation to test:** any-risk recall 0.830 on all validation (D17, Claude's labels) against 0.665 here
+on CRADLE's; the label source changes as well as the data, so the two are not a like-for-like comparison.
+
+**Run record:** this laptop (Apple M5 Pro, GPU/MPS), 4,527 turns in 1,042 s (0.23 s per turn). The same
+figures appear in the team's final presentation, attributed to a run on 2026-12-03 whose output was never
+committed; this run reproduces them exactly (the model is deterministic given the inputs).
 
 ## Corrections
 - *(none yet)*
