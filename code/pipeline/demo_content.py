@@ -57,8 +57,8 @@ FOLLOW = {  # at a level already reached. "reflect": quote the student back (eve
     "L3": {"reflect": [],
            "ask": ["I'm still here with you. Is someone you trust able to be with you right now?",
                    "Are you somewhere safe at the moment?",
-                   "Please keep 988 close, and if you might act on these thoughts right now, call 911. What would "
-                   "help you stay safe for the next hour?"]},
+                   "We can stay with this for as long as you need. What would help you get through the next "
+                   "hour?"]},
 }
 
 
