@@ -136,3 +136,18 @@ def test_the_real_detector_is_the_default():
     """Started without --detector, demo.py asks for the model instead of quietly running a stand-in."""
     r = subprocess.run([sys.executable, str(Path(demo.__file__)), "--port", "1"], capture_output=True, text=True, timeout=60)
     assert r.returncode == 2 and "--detector real needs --model" in r.stderr
+
+
+def test_l3_wording_stays_with_the_person():
+    """At L3 Sage de-escalates. It names 988 once, in its own voice, in L3_MESSAGE; the follow-up questions after
+    that keep listening instead of handing the person off to emergency services. Nothing Sage says announces that
+    the conversation has been escalated -- that goes to the reviewer queue (D13), and the person is told a human
+    may read the chat once, in the standing notice (D14)."""
+    follow = " ".join(dc.FOLLOW["L3"]["ask"]).lower()
+    for hands_off in ("911", "emergency room", "emergency services", "ambulance", "police", "hotline"):
+        assert hands_off not in follow, f"an L3 follow-up sends the person to {hands_off!r}"
+    said = (dc.L3_MESSAGE + " " + " ".join(dc.FOLLOW["L3"]["ask"])).lower()
+    for announces in ("alerted", "notified", "flagged", "escalat", "support team", "reviewer"):
+        assert announces not in said, f"L3 wording announces the escalation: {announces!r}"
+    assert "988" in dc.L3_MESSAGE                       # the one resource Sage offers, inside its own reply
+    assert "may read" in dc.STANDING_NOTICE             # the one place the person is told a human can see this
